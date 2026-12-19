@@ -117,6 +117,11 @@ bash apps/web/demo/make-demo.sh
 
 Test database names must end in `_test`. The reset helper refuses to touch anything else.
 
+## Deploying
+
+Two Vercel projects (API and web) from this repo, with Neon Postgres. Steps and
+environment variables: [docs/deploy.md](docs/deploy.md).
+
 ## API
 
 | Method | Path | Purpose |
