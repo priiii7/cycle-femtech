@@ -4,7 +4,7 @@
 
 Built because today's apps assume 28-day cycles, handle sensitive data loosely, and leave people with PCOS-like patterns without the information they need to seek care ([case study](docs/case-study.md)).
 
-▶ **[Watch the 1-minute demo](apps/web/demo/demo.mp4)**
+**Live app:** https://cycle-femtech.vercel.app · ▶ **[Watch the 1-minute demo](apps/web/demo/demo.mp4)**
 
 | Next-period estimate | Patterns for a doctor | Doctor report | Hindi |
 | --- | --- | --- | --- |
