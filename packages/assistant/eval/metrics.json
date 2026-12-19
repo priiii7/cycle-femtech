@@ -1,0 +1,22 @@
+{
+  "tuning": {
+    "cases": 70,
+    "hitAt1": 0.9807692307692307,
+    "hitAt3": 1,
+    "noSourceAccuracy": 1,
+    "falseNoSource": 0,
+    "stopRecall": 1,
+    "stopPrecision": 1,
+    "noteRecall": 1
+  },
+  "heldout": {
+    "cases": 28,
+    "hitAt1": 0.8095238095238095,
+    "hitAt3": 0.9523809523809523,
+    "noSourceAccuracy": 0.3333333333333333,
+    "falseNoSource": 0,
+    "stopRecall": 1,
+    "stopPrecision": 1,
+    "noteRecall": 1
+  }
+}

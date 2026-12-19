@@ -1,0 +1,25 @@
+{
+  "name": "@femtech/assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Ask assistant's logic: sourced knowledge base, retrieval, safety rules, prompts and answer checks. Runs on the device.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "eval": "tsx eval/run.ts"
+  },
+  "dependencies": {
+    "@femtech/insights": "*",
+    "@femtech/predictor": "*",
+    "@femtech/schemas": "*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

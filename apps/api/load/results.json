@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-04T00:28:09.346Z",
+  "machine": "2 vCPU (Intel(R) Xeon(R) Processor @ 2.30GHz), Postgres on the same machine",
+  "durationS": 20,
+  "rows": [
+    {
+      "scenario": "GET /sync/pull (200 records per page)",
+      "targetRps": 100,
+      "achievedRps": 100,
+      "p50": 23,
+      "p975": 69,
+      "p99": 87,
+      "max": 178,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "POST /sync/push (5 records)",
+      "targetRps": 100,
+      "achievedRps": 100,
+      "p50": 40,
+      "p975": 100,
+      "p99": 112,
+      "max": 202,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "GET /auth/me (session check)",
+      "targetRps": 100,
+      "achievedRps": 100,
+      "p50": 8,
+      "p975": 33,
+      "p99": 46,
+      "max": 63,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "GET /sync/pull (200 records per page)",
+      "targetRps": 300,
+      "achievedRps": 300,
+      "p50": 22,
+      "p975": 54,
+      "p99": 60,
+      "max": 137,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "POST /sync/push (5 records)",
+      "targetRps": 300,
+      "achievedRps": 299,
+      "p50": 34,
+      "p975": 85,
+      "p99": 95,
+      "max": 133,
+      "non2xx": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "GET /auth/me (session check)",
+      "targetRps": 300,
+      "achievedRps": 300,
+      "p50": 6,
+      "p975": 20,
+      "p99": 25,
+      "max": 47,
+      "non2xx": 0,
+      "errors": 0
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "generate": {
+      "inputs": ["prisma/**"],
+      "outputs": ["src/generated/**"],
+      "passThroughEnv": ["PRISMA_*"]
+    },
+    "build": {
+      "dependsOn": ["^build", "^generate", "generate"],
+      "env": ["NEXT_PUBLIC_*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^generate", "generate"]
+    },
+    "test": {
+      "dependsOn": ["^generate", "generate"],
+      "env": ["DATABASE_URL", "TEST_DATABASE_URL"]
+    },
+    "e2e": {
+      "dependsOn": ["^generate"],
+      "cache": false,
+      "env": ["E2E_DATABASE_URL", "PW_CHROME_PATH", "CI"]
+    },
+    "dev": {
+      "dependsOn": ["^generate"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

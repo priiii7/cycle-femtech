@@ -1,0 +1,102 @@
+// Health data never appears in this schema in plaintext.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          String    @id @default(uuid()) @db.Uuid
+  /// Lowercased, trimmed.
+  email       String    @unique
+  /// Server-side Argon2id hash of the client's authKey (encoded string). Never the authKey itself.
+  authHash    String
+  /// KeyEnvelope from @femtech/crypto: salt, KDF params and the two wrapped copies of the master key.
+  keyEnvelope Json
+  createdAt   DateTime  @default(now())
+  sessions    Session[]
+  records     Record[]
+  shares      ShareGrant[]
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  /// SHA-256 of the bearer token. The token itself is only ever held by the client.
+  tokenHash  String   @unique
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  expiresAt  DateTime
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// One encrypted record (e.g. one day's log). The server stores and forwards it
+/// but cannot read it. Keyed by (userId, id) so one user's ids can never collide
+/// with, or overwrite, another user's.
+model Record {
+  userId          String   @db.Uuid
+  id              String   @db.Uuid
+  /// Opaque number, not a name, so the type of data isn't readable from the table.
+  kind            Int
+  version         Int
+  deleted         Boolean  @default(false)
+  /// AES-GCM nonce and ciphertext, base64. Bound to (userId, id, version, kind) by associated data.
+  nonce           String
+  ct              String
+  /// Client clock time of the change; used only for tie-breaks between concurrent edits.
+  clientUpdatedAt DateTime
+  /// Taken from record_seq on every insert and update. Pull cursors are positions in this sequence.
+  seq             BigInt   @default(dbgenerated("nextval('record_seq'::regclass)"))
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId, seq])
+}
+
+/// A shared doctor report. The report is encrypted with a one-time key that lives only
+/// in the share link's #fragment, so the server can't read it (ADR-004).
+model ShareGrant {
+  /// Client-chosen; bound into the ciphertext as associated data.
+  id         String        @id @db.Uuid
+  userId     String        @db.Uuid
+  /// SHA-256 of the link token. The token itself is only in the link.
+  tokenHash  String        @unique
+  /// Report ciphertext. Set to null when the share expires or is revoked.
+  nonce      String?
+  ct         String?
+  /// Optional label ("Dr Rao"), encrypted with the user's master key.
+  labelNonce String?
+  labelCt    String?
+  createdAt  DateTime      @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accesses   ShareAccess[]
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+}
+
+/// One view of a shared report, shown to the owner.
+model ShareAccess {
+  id         String     @id @default(uuid()) @db.Uuid
+  grantId    String     @db.Uuid
+  accessedAt DateTime   @default(now())
+  /// Keyed hash of the viewer's IP, truncated: enough to count distinct viewers, not to locate anyone.
+  viewerHash String
+  /// Coarse browser and OS, e.g. "Chrome on Windows".
+  client     String
+  grant      ShareGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  @@index([grantId, accessedAt])
+}

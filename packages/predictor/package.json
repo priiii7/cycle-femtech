@@ -1,0 +1,25 @@
+{
+  "name": "@femtech/predictor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "On-device cycle prediction with honest uncertainty. Pure TypeScript, no dependencies at runtime.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "eval": "tsx eval/run.ts",
+    "eval:notebook": "jupyter nbconvert --to notebook --execute --inplace eval/analysis.ipynb"
+  },
+  "dependencies": {
+    "@femtech/schemas": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}
