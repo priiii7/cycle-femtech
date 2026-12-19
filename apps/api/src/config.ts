@@ -1,10 +1,26 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
+
+/**
+ * The server secret: 32+ bytes of base64 (the documented form), or any string of 32+
+ * characters, which is hashed to 32 bytes. The second form exists because dashboards
+ * sometimes mangle base64 on paste ('+', '/', '=' or a stray newline).
+ */
+export function parseServerSecret(raw: string): Uint8Array | null {
+  const s = raw.trim();
+  if (/^[A-Za-z0-9+/]+={0,2}$/.test(s)) {
+    const bytes = Buffer.from(s, "base64");
+    if (bytes.length >= 32) return new Uint8Array(bytes);
+  }
+  if (s.length >= 32) return new Uint8Array(createHash("sha256").update(s, "utf8").digest());
+  return null;
+}
 
 const EnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   SERVER_SECRET: z
     .string()
-    .refine((s) => Buffer.from(s, "base64").length >= 32, "must be at least 32 bytes, base64-encoded"),
+    .refine((s) => parseServerSecret(s) !== null, "must be 32+ bytes of base64, or any random string of 32+ characters"),
   CORS_ORIGINS: z.string().default("http://localhost:3000"),
   PORT: z.coerce.number().int().default(4000),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -54,7 +70,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   }
   const e = parsed.data;
   const app: AppConfig = {
-    serverSecret: new Uint8Array(Buffer.from(e.SERVER_SECRET, "base64")),
+    serverSecret: parseServerSecret(e.SERVER_SECRET)!,
     corsOrigins: e.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean),
     sessionTtlMs: SESSION_TTL_MS,
     rateLimit: DEFAULT_RATE_LIMIT,

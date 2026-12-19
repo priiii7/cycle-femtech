@@ -18,7 +18,7 @@ current.
 
 | Name | Value |
 | --- | --- |
-| `SERVER_SECRET` | 32 random bytes, base64. `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
+| `SERVER_SECRET` | 32 random bytes as base64, or any random string of 32+ characters (hashed to 32 bytes) |
 | `CORS_ORIGINS` | The web app's URL, e.g. `https://cycle-femtech.vercel.app` |
 | `NODE_ENV` | `production` |
 | `CRON_SECRET` | Any long random string; Vercel Cron sends it when calling `/cron/purge` |
